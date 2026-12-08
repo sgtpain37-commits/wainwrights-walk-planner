@@ -107,6 +107,24 @@ body.mobile-ready .leaflet-popup-content{min-width:0;max-width:calc(100vw - 64px
 body.mobile-ready .leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font-size:26px;line-height:44px;color:var(--text)}
 body.mobile-ready .popup-actions a,body.mobile-ready .popup-actions button{min-height:44px;display:flex;align-items:center;justify-content:center}
 
+/* Mobile walk planning: larger controls and readable route provenance. */
+body.mobile-ready .route-card{border-radius:14px;padding:9px}
+body.mobile-ready .route-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+body.mobile-ready .route-choice button{min-height:44px;border-radius:10px;padding:10px;text-align:left;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+body.mobile-ready .route-choice button.active{border-color:#193028;box-shadow:inset 4px 0 #b8df54}
+body.mobile-ready .route-picker-label,body.mobile-ready .route-count{font-size:11px}
+body.mobile-ready .route-name{font-size:13px;line-height:1.5}
+body.mobile-ready .route-stat-grid{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.mobile-ready .route-stat{padding:9px 3px}
+body.mobile-ready .route-stat span{font-size:10px;line-height:1.3;letter-spacing:0}
+body.mobile-ready .route-stat b{display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+body.mobile-ready .route-note,body.mobile-ready .route-character,body.mobile-ready .route-map-status,body.mobile-ready .route-source,body.mobile-ready .route-start-link{font-size:12px;line-height:1.5}
+body.mobile-ready .route-map-tools{grid-template-columns:minmax(0,1fr);gap:8px}
+body.mobile-ready .route-map-tools button{min-height:48px;font-size:13px;padding:10px}
+body.mobile-ready .route-section>summary{font-size:13px}
+body.mobile-ready .route-card .small{font-size:12px}
+
+
 }
 </style>
 </head>
