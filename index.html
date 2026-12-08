@@ -90,6 +90,12 @@ body.mobile-ready .mobile-bottom{display:grid;grid-template-columns:repeat(5,min
 body.mobile-ready .sidebar .btn,body.mobile-ready .chip,body.mobile-ready .controls select,body.mobile-ready .search input{min-height:48px;font-size:14px}
 body.mobile-ready .fell h3{font-size:16px}body.mobile-ready .fell{min-height:56px}body.mobile-ready .meta{font-size:13px}
 body.mobile-ready .bag input{width:24px;height:24px}
+/* Keep the popup inside the mobile map, with its close control outside the scrolling content. */
+body.mobile-ready .map-wrap{container-type:size}
+body.mobile-ready .leaflet-popup-content{min-width:0;max-width:calc(100vw - 64px);max-height:calc(100vh - 220px);max-height:max(80px,calc(100cqh - 150px));overflow-y:auto;overscroll-behavior:contain;margin:44px 12px 12px;padding-right:4px;touch-action:pan-y}
+body.mobile-ready .leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font-size:26px;line-height:44px;color:var(--text)}
+body.mobile-ready .popup-actions a,body.mobile-ready .popup-actions button{min-height:44px;display:flex;align-items:center;justify-content:center}
+
 }
 </style>
 </head>
