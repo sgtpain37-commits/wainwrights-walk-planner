@@ -89,6 +89,17 @@ body.mobile-ready .mobile-bottom{display:grid;grid-template-columns:repeat(5,min
 .mobile-home .home-heading{margin:0 0 22px}.home-heading h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:8px 0}.home-heading p{color:var(--muted);margin:0}.home-eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:700}.home-journey{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}.home-journey h2,.home-section-title{font-size:18px;margin:0 0 18px}.home-ring{--completion:0%;width:min(180px,100%);aspect-ratio:1;margin:0 auto 20px;border-radius:50%;background:conic-gradient(var(--accent) var(--completion),var(--line) 0);display:grid;place-items:center}.home-ring>div{width:85%;aspect-ratio:1;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:center}.home-ring strong{font-size:25px;color:var(--accent)}.home-ring small,.home-metrics small,.home-action small{display:block;color:var(--muted);font-size:12px}.home-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.home-metrics>div{background:var(--panel2);border-radius:12px;padding:12px}.home-metrics strong{font-size:22px}.home-section-title{margin:24px 0 12px}.mobile-home .home-action{display:grid;grid-template-columns:36px 1fr 16px;align-items:center;gap:12px;text-align:left;padding:14px;min-height:72px;border-radius:14px}.home-action>span:first-child{color:var(--accent);font-size:24px;text-align:center}.home-action strong{display:block;margin-bottom:4px}.home-action>span:last-child{color:var(--accent);font-size:24px}
 body.mobile-ready .sidebar .btn,body.mobile-ready .chip,body.mobile-ready .controls select,body.mobile-ready .search input{min-height:48px;font-size:14px}
 body.mobile-ready .fell h3{font-size:16px}body.mobile-ready .fell{min-height:56px}body.mobile-ready .meta{font-size:13px}
+/* Mobile summit cards: preserve the existing list and completion handlers. */
+body.mobile-ready .list{padding:12px;display:flex;flex-direction:column;gap:10px}
+body.mobile-ready .fell{flex-shrink:0;min-height:82px;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;padding:14px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:16px}
+body.mobile-ready .fell h3{line-height:1.3;overflow-wrap:anywhere;margin-bottom:6px}
+body.mobile-ready .fell .meta{line-height:1.4;overflow-wrap:anywhere}
+body.mobile-ready .fell .bag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:48px;border-left:1px solid var(--line);padding-left:8px}
+body.mobile-ready .fell .bag input{width:24px;height:24px;margin:0}
+body.mobile-ready .fell:has(.bag input:checked){border-color:var(--accent)}
+body.mobile-ready .fell:has(.bag input:checked) .bag{color:var(--accent)}
+body.mobile-ready .fell:active{background:var(--panel)}
+
 body.mobile-ready .bag input{width:24px;height:24px}
 /* Keep the popup inside the mobile map, with its close control outside the scrolling content. */
 body.mobile-ready .map-wrap{container-type:size}
