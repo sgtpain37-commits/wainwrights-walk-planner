@@ -796,6 +796,16 @@ function nearest(){if(!navigator.geolocation){alert('Location is not available i
 function randomFell(){const pool=filtered.length?filtered:fells;if(!pool.length)return;focusFell(pool[Math.floor(Math.random()*pool.length)].name)}
 async function init(){try{const r=await fetch(DATA_URL);if(!r.ok)throw new Error('HTTP '+r.status);fells=parseCSV(await r.text());if(fells.length<200)throw new Error('Incomplete dataset');}catch(e){console.warn(e);fells=FALLBACK;document.getElementById('fellList').innerHTML='<div class="empty">Could not load the full online dataset. A small fallback set is shown; reconnect to the internet and reload for all 214.</div>';}applyFilters();if(fells.length>20)map.fitBounds(L.latLngBounds(fells.map(f=>[f.latitude,f.longitude])),{padding:[25,25]});}
 document.getElementById('search').addEventListener('input',applyFilters);document.getElementById('heightFilter').addEventListener('change',applyFilters);document.getElementById('sort').addEventListener('change',applyFilters);document.getElementById('nearestBtn').addEventListener('click',nearest);document.getElementById('randomBtn').addEventListener('click',randomFell);document.getElementById('mobileToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');currentGrade=c.dataset.grade;applyFilters()}));
+function setMobileScreen(screen){
+ if(!['home','fells','map','walks','progress'].includes(screen))return;
+ if(document.body.classList.contains('navigation-mode')&&!['map','walks'].includes(screen))return;
+ document.body.dataset.mobileScreen=screen;
+ document.querySelectorAll('.mobile-bottom button').forEach(b=>{if(b.dataset.mobileGo===screen)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(screen==='map'||screen==='walks')requestAnimationFrame(()=>map.invalidateSize());
+}
+document.querySelectorAll('[data-mobile-go]').forEach(b=>b.addEventListener('click',()=>setMobileScreen(b.dataset.mobileGo)));
+document.body.classList.add('mobile-ready');
+setMobileScreen('home');
 // Progress import never writes until the user confirms the reviewed replacement.
 const progressMessage=document.getElementById('progressMessage');
 const progressDialog=document.getElementById('progressDialog');
@@ -841,16 +851,7 @@ document.getElementById('confirmProgress').addEventListener('click',()=>{
  }catch(e){progressMessage.textContent='Could not restore progress: '+e.message;}
  progressDialog.close();
 });
-function setMobileScreen(screen){
- if(!['home','fells','map','walks','progress'].includes(screen))return;
- if(document.body.classList.contains('navigation-mode')&&!['map','walks'].includes(screen))return;
- document.body.dataset.mobileScreen=screen;
- document.querySelectorAll('.mobile-bottom button').forEach(b=>{if(b.dataset.mobileGo===screen)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(screen==='map'||screen==='walks')requestAnimationFrame(()=>map.invalidateSize());
-}
-document.querySelectorAll('[data-mobile-go]').forEach(b=>b.addEventListener('click',()=>setMobileScreen(b.dataset.mobileGo)));
-document.body.classList.add('mobile-ready');
-setMobileScreen('home');
+
 init();
 </script>
 
