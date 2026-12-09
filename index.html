@@ -820,7 +820,7 @@ window.drawRouteFromPopup=async(btn)=>{
   const sum=data.trip.summary||{};
   setRouteStatus(card,(guidanceRestriction(card)?'Live guidance restricted: '+guidanceRestriction(card)+' ':'')+'Unverified generated walking line shown'+(sum.length?' — '+formatKmPreferred(sum.length)+' · '+formatDuration(sum.time):'')+'. Generated directions are loaded below'+viaMsg+'. '+routeMappingNotice(route.route,card.dataset.fell),'warn');
  }catch(err){
-  if(current()){if(activeRouteContext){activeRouteContext.safety={allowed:false,reasons:[err.message]};updateGuidanceAvailability(card)}console.warn(err);setRouteStatus(card,'Route preview unavailable: '+err.message+'. The published statistics and detailed route/GPX links are still available.','error')}
+  if(current()){if(activeRouteContext){activeRouteContext.safety={allowed:false,reasons:[err.message]};updateGuidanceAvailability(card)}console.warn(err);setRouteStatus(card,(navigator.onLine===false?'You are offline. An internet connection is required to generate a new route. Published summit information remains available. External route/GPX links may require internet access.':'Route preview unavailable: '+err.message+'. The published statistics and detailed route/GPX links are still available.'),'error')}
  }finally{btn.disabled=false}
 };
 
