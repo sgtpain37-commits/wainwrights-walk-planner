@@ -154,6 +154,16 @@ body.mobile-ready .route-card .small{font-size:12px}
 .leaflet-popup-content{max-height:calc(100vh - 150px);max-height:max(60px,calc(100cqh - 150px));overflow-y:auto;overscroll-behavior:contain;margin-top:44px;padding-right:4px}
 .leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font-size:26px;line-height:44px;color:var(--text)}
 }
+
+/* Mobile contrast and map overlay refinements. */
+@media(max-width:820px){
+  body.mobile-ready .home-ring{border:2px solid #789187;background:conic-gradient(#d7ff73 var(--completion),#405e54 0)}
+  body.mobile-ready .home-ring>div{border:1px solid #789187}
+  body.mobile-ready .map-wrap .legend{bottom:64px;max-width:calc(100% - 28px)}
+  body.mobile-ready .map-wrap:has(.leaflet-popup) .legend,
+  body.mobile-ready .map-wrap:has(.leaflet-popup) .pwa-status{display:none}
+  body.mobile-ready .leaflet-control-attribution{font-size:10px;line-height:1.25;max-width:100%;white-space:normal}
+}
 </style>
 </head>
 <body>
