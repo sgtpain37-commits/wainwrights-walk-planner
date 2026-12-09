@@ -438,7 +438,7 @@ let lastUserPos=null,offRouteCount=0,activeNavCard=null,activeRouteContext=null;
 let navFollowing=true;
 function setNavFollowing(follow){navFollowing=follow;const b=document.getElementById("navHudFollow");if(b){b.textContent=follow?"Pause map follow":"Resume map follow";b.setAttribute("aria-pressed",String(follow))}}
 window.toggleNavFollowing=()=>{if(!activeNavCard||guidanceRestriction(activeNavCard))return;setNavFollowing(!navFollowing);if(navFollowing&&lastUserPos)map.panTo([lastUserPos.lat,lastUserPos.lon],{animate:true,duration:.35})};
-map.on("dragstart",()=>{if(activeNavCard)setNavFollowing(false)});
+
 const OFF_ROUTE_THRESHOLD_M=60,OFF_ROUTE_CONFIRM_FIXES=2,FAR_FROM_ROUTE_THRESHOLD_M=2000;
 const GEOCODE_CACHE=new Map();
 const KNOWN_STARTS={
@@ -967,6 +967,7 @@ document.getElementById('confirmProgress').addEventListener('click',()=>{
  progressDialog.close();
 });
 
+map.on("dragstart",()=>{if(activeNavCard)setNavFollowing(false)});
 init();
 </script>
 
