@@ -108,6 +108,13 @@ body.mobile-ready .leaflet-container a.leaflet-popup-close-button{width:44px;hei
 body.mobile-ready .popup-actions a,body.mobile-ready .popup-actions button{min-height:44px;display:flex;align-items:center;justify-content:center}
 
 /* Mobile walk planning: larger controls and readable route provenance. */
+body.mobile-ready[data-mobile-screen="walks"] .mobile-walk-planner{display:block!important;position:absolute;inset:0;z-index:1500;background:var(--bg);overflow:auto;padding:20px}
+.mobile-walk-planner h1{margin:0 0 8px;font-size:26px}
+.mobile-walk-planner p{color:var(--muted);line-height:1.5}
+.mobile-walk-planner select,.mobile-walk-planner>.btn{width:100%;min-height:48px;margin:12px 0;font-size:15px}
+.mobile-walk-planner article{padding:14px;margin:10px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.mobile-walk-planner article p{margin:6px 0}
+
 body.mobile-ready .route-card{border-radius:14px;padding:9px}
 body.mobile-ready .route-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 body.mobile-ready .route-choice button{min-height:44px;border-radius:10px;padding:10px;text-align:left;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
@@ -139,7 +146,13 @@ body.mobile-ready .route-card .small{font-size:12px}
     <button class="btn home-action" type="button" data-mobile-go="map"><span aria-hidden="true">▧</span><span><strong>Open the map</strong><small>Discover summits across the Lakes</small></span><span aria-hidden="true">›</span></button>
     <button class="btn home-action" type="button" data-mobile-go="progress"><span aria-hidden="true">▥</span><span><strong>Your progress</strong><small>Track and back up your achievements</small></span><span aria-hidden="true">›</span></button>
   </section>
-  <aside class="sidebar" id="sidebar">
+  <section style="display:none" class="mobile-walk-planner" aria-label="Walk planner">
+<h1>Plan a walk</h1><p>Choose a summit and review its published ascents before opening the route map.</p>
+<label for="mobileWalkFell">Summit</label><select id="mobileWalkFell"><option value="">Choose a Wainwright</option></select>
+<div id="mobileWalkDetails" aria-live="polite"></div>
+<button class="btn" id="mobileWalkOpen" type="button" disabled>Open summit and route options</button>
+</section>
+<aside class="sidebar" id="sidebar">
     <div class="head">
       <div class="brand"><div class="brand-mark">W</div><div><h1>Wainwrights Explorer</h1><p class="subtitle">All 214 Lakeland fells. Click a summit for route choices, mapped paths, turn-by-turn directions, stats, starts and parking.</p></div></div>
       <div class="stats"><div class="stat"><b id="shownCount">—</b><span>shown</span></div><div class="stat"><b id="climbedCount">0</b><span>climbed</span></div><div class="stat"><b id="progressPct">0%</b><span>progress</span></div></div>
@@ -392,7 +405,7 @@ function kmFromMiles(mi){return (mi*1.609344).toFixed(1)}
 function routeStartText(route){let t=route.replace(/^Direct from /i,'').replace(/^From /i,'');return t.split(/ via | then via /i)[0].replace(/\([^)]*\)/g,'').trim()}
 function startDirectionsUrl(route,fellName){const saved=scopedRouteInput(route,fellName)?.start||ROUTE_STARTS[route];const query=saved?saved.join(','):routeStartText(route)+', Lake District, UK';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)}
 function routeCharacter(r){if(r.character)return r.character;const x=r.route.toLowerCase();if(/edge|ridge|rake|arete/.test(x))return 'Ridge/rake style line: read the detailed route notes for exposure, scrambling and wet-weather considerations.';return ''}
-function routeOptionHTML(r,i,active){const label=r.label||('Route '+(i+1));return `<button type="button" class="${active?'active':''}" onclick="selectRouteOption(this,${i})">${label}</button>`}
+function routeOptionHTML(r,i,active){const label=String(r.route||r.label||('Route '+(i+1))).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return `<button type="button" class="${active?'active':''}" onclick="selectRouteOption(this,${i})">${label}</button>`}
 function routeDetailHTML(r,fellName){const ch=routeCharacter(r);return `<div class="route-name"><b>Published ascent:</b> ${r.route}</div>${routeMappingHTML(r.route,fellName)}${ch?`<div class="route-character">${ch}</div>`:''}<div class="route-stat-grid"><div class="route-stat"><span>Distance to summit</span><b>${Number(r.miles).toString()} miles</b></div><div class="route-stat"><span>Ascent</span><b>${r.ascentFt.toLocaleString()} ft / ${metresFromFeet(r.ascentFt)} m</b></div><div class="route-stat"><span>Time to summit</span><b>${r.time}</b></div></div><a class="route-start-link" href="${startDirectionsUrl(r.route,fellName)}" target="_blank" rel="noopener">Directions/search for route start: ${routeStartText(r.route)} ↗</a>`}
 function routeStatsHTML(f){const rs=routeVariantsFor(f);if(!rs.length)return `<div class="no-route"><b>Verified route statistics not loaded for this fell yet.</b><br>The summit and parking tools still work; use the route-link buttons below for a detailed route before setting out.</div>`;const key=encodeURIComponent(routeKey(f.name));return `${rs.length>1?`<div class="route-picker" data-fell="${key}" data-routes='${JSON.stringify(rs).replace(/'/g,"&#39;")}'><div class="route-picker-label">Choose ascent <span class="route-count">${rs.length} published options</span></div><div class="route-choice">${rs.map((r,i)=>routeOptionHTML(r,i,i===0)).join('')}</div></div>`:''}<div class="route-selected">${routeDetailHTML(rs[0],f.name)}</div><div class="route-source">Published ascent statistics: Wainwright Routes. Figures are to the summit, not a complete return/circular walk.</div>`}
 window.selectRouteOption=(btn,i)=>{const picker=btn.closest('.route-picker');if(!picker)return;const rs=JSON.parse(picker.dataset.routes.replace(/&#39;/g,"'"));picker.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===i));const target=picker.parentElement.querySelector('.route-selected');if(target&&rs[i])target.innerHTML=routeDetailHTML(rs[i],picker.dataset.fell?decodeURIComponent(picker.dataset.fell):btn.closest('.route-card')?.dataset.fell);clearRouteOverlay(false);const card=btn.closest('.route-card');if(card){const st=card.querySelector('.route-map-status');if(st){st.className='route-map-status';st.textContent='Route choice changed — preview the generated line to refresh the map.'}}};
@@ -837,11 +850,34 @@ window.copyCoords=async(text,btn)=>{try{await navigator.clipboard.writeText(text
 function updateStats(){const homeCount=document.getElementById('mobileHomeCount');if(homeCount)homeCount.textContent=climbed.size+' / 214';const remaining=document.getElementById('mobileHomeRemaining'),percent=document.getElementById('mobileHomePercent'),ring=document.getElementById('mobileHomeRing');if(remaining)remaining.textContent=Math.max(0,214-climbed.size);if(percent)percent.textContent=Math.round(climbed.size/214*100)+'%';if(ring&&ring.style)ring.style.setProperty('--completion',Math.min(100,climbed.size/214*100)+'%');document.getElementById('climbedCount').textContent=climbed.size;document.getElementById('progressPct').textContent=`${Math.round(climbed.size/214*100)}%`}
 function nearest(){if(!navigator.geolocation){alert('Location is not available in this browser.');return}navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;let best=null,bd=Infinity;fells.forEach(f=>{const d=(f.latitude-latitude)**2+(f.longitude-longitude)**2;if(d<bd){bd=d;best=f}});if(best)focusFell(best.name)},()=>alert('Location permission was not granted.'))}
 function randomFell(){const pool=filtered.length?filtered:fells;if(!pool.length)return;focusFell(pool[Math.floor(Math.random()*pool.length)].name)}
-async function init(){try{const r=await fetch(DATA_URL);if(!r.ok)throw new Error('HTTP '+r.status);fells=parseCSV(await r.text());if(fells.length<200)throw new Error('Incomplete dataset');}catch(e){console.warn(e);fells=FALLBACK;document.getElementById('fellList').innerHTML='<div class="empty">Could not load the full online dataset. A small fallback set is shown; reconnect to the internet and reload for all 214.</div>';}applyFilters();if(fells.length>20)map.fitBounds(L.latLngBounds(fells.map(f=>[f.latitude,f.longitude])),{padding:[25,25]});}
+async function init(){try{const r=await fetch(DATA_URL);if(!r.ok)throw new Error('HTTP '+r.status);fells=parseCSV(await r.text());if(fells.length<200)throw new Error('Incomplete dataset');}catch(e){console.warn(e);fells=FALLBACK;document.getElementById('fellList').innerHTML='<div class="empty">Could not load the full online dataset. A small fallback set is shown; reconnect to the internet and reload for all 214.</div>';}applyFilters();if(document.body.dataset.mobileScreen==='walks')refreshMobileWalkChoices();if(fells.length>20)map.fitBounds(L.latLngBounds(fells.map(f=>[f.latitude,f.longitude])),{padding:[25,25]});}
 document.getElementById('search').addEventListener('input',applyFilters);document.getElementById('heightFilter').addEventListener('change',applyFilters);document.getElementById('sort').addEventListener('change',applyFilters);document.getElementById('nearestBtn').addEventListener('click',nearest);document.getElementById('randomBtn').addEventListener('click',randomFell);document.getElementById('mobileToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');currentGrade=c.dataset.grade;applyFilters()}));
+const mobileWalkFell=document.getElementById('mobileWalkFell');
+const mobileWalkDetails=document.getElementById('mobileWalkDetails');
+const mobileWalkOpen=document.getElementById('mobileWalkOpen');
+function refreshMobileWalkChoices(){
+ const previous=mobileWalkFell.value;
+ mobileWalkFell.replaceChildren(new Option('Choose a Wainwright',''));
+ [...fells].sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>mobileWalkFell.add(new Option(cleanName(f.name),f.name)));
+ mobileWalkFell.value=previous;
+ renderMobileWalkDetails();
+}
+function renderMobileWalkDetails(){
+ const f=fells.find(x=>x.name===mobileWalkFell.value);
+ mobileWalkDetails.replaceChildren();
+ mobileWalkOpen.disabled=!f;
+ if(!f)return;
+ const routes=routeVariantsFor(f);
+ const note=document.createElement('p');note.textContent=routes.length?'Published ascent figures only — not verified walking tracks or complete return walks.':'No published ascent statistics loaded. Summit information remains available.';
+ mobileWalkDetails.append(note);
+ routes.forEach(r=>{const article=document.createElement('article'),heading=document.createElement('strong'),stats=document.createElement('p');heading.textContent=r.route;stats.textContent=r.miles+' miles to summit · '+metresFromFeet(r.ascentFt)+' m ascent · '+r.time;article.append(heading,stats);mobileWalkDetails.append(article);});
+}
+mobileWalkFell.addEventListener('change',renderMobileWalkDetails);
+mobileWalkOpen.addEventListener('click',()=>{if(mobileWalkFell.value)focusFell(mobileWalkFell.value)});
 function setMobileScreen(screen){
  if(!['home','fells','map','walks','progress'].includes(screen))return;
- if(document.body.classList.contains('navigation-mode')&&!['map','walks'].includes(screen))return;
+ if(document.body.classList.contains('navigation-mode')&&screen!=='map')return;
+ if(screen==='walks')refreshMobileWalkChoices();
  document.body.dataset.mobileScreen=screen;
  document.querySelectorAll('.mobile-bottom button').forEach(b=>{if(b.dataset.mobileGo===screen)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(screen==='map'||screen==='walks')requestAnimationFrame(()=>map.invalidateSize());
