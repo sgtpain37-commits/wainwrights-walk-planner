@@ -45,6 +45,8 @@
 .leaflet-div-icon{background:#fff;border:1px solid #666}
 .leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}
 .progress-controls{margin-top:12px}.progress-controls summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.progress-controls p,.progress-message{font-size:12px;line-height:1.5}.progress-controls .actions{grid-template-columns:1fr 1fr}.progress-controls button,.progress-dialog button{min-height:44px}.progress-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:calc(100% - 32px);max-width:460px;max-height:85dvh;overflow:auto;padding:18px;box-sizing:border-box}.progress-dialog::backdrop{background:rgba(0,0,0,.7)}.progress-dialog ul{padding-left:20px}.progress-dialog .actions{display:flex;flex-wrap:wrap;gap:8px}.progress-dialog button{flex:1}.progress-message:empty{display:none}
+
+.nav-hud-actions #navHudFollow{grid-column:1/-1;background:#d7ff73;color:#13211e}.nav-hud-actions button{min-height:48px}.nav-hud{max-height:65%;overflow-y:auto}.nav-hud-status{font-size:12px}
 </style>
 <style>
 :root{--bg:#0c1513;--panel:#13211e;--panel2:#192a26;--text:#eef7f2;--muted:#a9bdb5;--line:#294039;--accent:#d7ff73;--easy:#57c785;--moderate:#f3bd4b;--hard:#ed6a5a;--shadow:0 10px 30px rgba(0,0,0,.28)}
@@ -188,7 +190,7 @@ body.mobile-ready .route-card .small{font-size:12px}
     <div class="pwa-status"><span class="pwa-pill" id="networkPill">Online</span></div>
     <button class="mobile-toggle" id="mobileToggle">☰ Fells</button>
     <div id="map" class="map"></div>
-    <div class="nav-hud" id="navHud"><div class="nav-hud-top"><div><div class="nav-hud-label">Live navigation</div><div class="nav-hud-next" id="navHudNext">Waiting for GPS…</div><div class="nav-hud-distance" id="navHudDistance"></div></div></div><div class="nav-hud-grid"><div class="nav-hud-stat"><span>Remaining</span><b id="navHudRemaining">—</b></div><div class="nav-hud-stat"><span>Route status</span><b id="navHudRoute">—</b></div></div><div class="nav-hud-status" id="navHudStatus">Keep your offline map or GPX available.</div><div class="nav-hud-actions"><button type="button" id="navHudVoice" onclick="toggleVoiceHud(this)">Voice: off</button><button type="button" class="secondary" onclick="stopNavigation()">Stop navigation</button></div></div>
+    <div class="nav-hud" id="navHud"><div class="nav-hud-top"><div><div class="nav-hud-label">Live navigation</div><div class="nav-hud-next" id="navHudNext">Waiting for GPS…</div><div class="nav-hud-distance" id="navHudDistance"></div></div></div><div class="nav-hud-grid"><div class="nav-hud-stat"><span>Remaining</span><b id="navHudRemaining">—</b></div><div class="nav-hud-stat"><span>Route status</span><b id="navHudRoute">—</b></div></div><div class="nav-hud-status" id="navHudStatus">Keep your offline map or GPX available.</div><div class="nav-hud-actions"><button type="button" id="navHudFollow" aria-pressed="true" onclick="toggleNavFollowing()">Pause map follow</button><button type="button" id="navHudVoice" onclick="toggleVoiceHud(this)">Voice: off</button><button type="button" class="secondary" onclick="stopNavigation()">Stop navigation</button></div></div>
     <div class="legend"><b>Summit effort guide</b><div class="legend-row"><span class="dot" style="background:var(--easy)"></span>Lower fell</div><div class="legend-row"><span class="dot" style="background:var(--moderate)"></span>Mid-height fell</div><div class="legend-row"><span class="dot" style="background:var(--hard)"></span>High mountain</div></div>
     <div class="source">Summit data: Wainwright Peaks / Database of British and Irish Hills (CC BY 4.0). Route statistics and route variants: Wainwright Routes (published ascent figures). Route links: Wainwright Routes / Wainroutes. Suggested starts are planning aids, not live parking availability. Basemap © Esri and contributors. Routing/directions: Valhalla + OpenStreetMap. Live navigation includes off-route detection and rerouting. Installable PWA: app shell is available offline after first load; fresh routing and map tiles still require a data connection.</div>
   </main>
@@ -433,6 +435,10 @@ let routePreviewGeneration=0,navSessionGeneration=0;
 let activeRouteLayer=null,activeRouteStartMarker=null,activeRouteEndMarker=null;
 let activeRouteCoords=[],activeDirections=[],navWatchId=null,navUserMarker=null,navStepIndex=0,voiceGuidance=false,lastSpokenStep=-1;
 let lastUserPos=null,offRouteCount=0,activeNavCard=null,activeRouteContext=null;
+let navFollowing=true;
+function setNavFollowing(follow){navFollowing=follow;const b=document.getElementById("navHudFollow");if(b){b.textContent=follow?"Pause map follow":"Resume map follow";b.setAttribute("aria-pressed",String(follow))}}
+window.toggleNavFollowing=()=>{if(!activeNavCard||guidanceRestriction(activeNavCard))return;setNavFollowing(!navFollowing);if(navFollowing&&lastUserPos)map.panTo([lastUserPos.lat,lastUserPos.lon],{animate:true,duration:.35})};
+map.on("dragstart",()=>{if(activeNavCard)setNavFollowing(false)});
 const OFF_ROUTE_THRESHOLD_M=60,OFF_ROUTE_CONFIRM_FIXES=2,FAR_FROM_ROUTE_THRESHOLD_M=2000;
 const GEOCODE_CACHE=new Map();
 const KNOWN_STARTS={
@@ -711,7 +717,7 @@ window.recalculateFromHere=recalculateFromHere;
 function highlightNavStep(card,idx){navStepIndex=Math.max(0,Math.min(idx,activeDirections.length-1));document.querySelectorAll('.turn-step').forEach(el=>el.classList.toggle('active',Number(el.dataset.turn)===navStepIndex));const active=card&&card.querySelector('.turn-step.active');if(active)active.scrollIntoView({block:'nearest'});}
 function setLiveStatus(card,msg,type=''){const el=card&&card.querySelector('.nav-live');if(el){el.className='nav-live'+(type?' '+type:'');el.textContent=msg}}
 function speakDirection(text){if(!activeNavCard||guidanceRestriction(activeNavCard)||!voiceGuidance||!('speechSynthesis' in window))return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';window.speechSynthesis.speak(u)}catch(e){}}
-function stopNavigation(){navSessionGeneration++;if(window.speechSynthesis)window.speechSynthesis.cancel();if(navWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(navWatchId);navWatchId=null}if(navUserMarker){map.removeLayer(navUserMarker);navUserMarker=null}lastSpokenStep=-1;offRouteCount=0;activeNavCard=null;lastUserPos=null;hideNavHud();document.querySelectorAll('.offroute-actions').forEach(el=>el.classList.remove('show'));document.querySelectorAll('.nav-live').forEach(el=>{if(el.classList.contains('active')||el.classList.contains('warn')){el.className='nav-live';el.textContent='Live guidance stopped.'}})}
+function stopNavigation(){navSessionGeneration++;setNavFollowing(true);if(window.speechSynthesis)window.speechSynthesis.cancel();if(navWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(navWatchId);navWatchId=null}if(navUserMarker){map.removeLayer(navUserMarker);navUserMarker=null}lastSpokenStep=-1;offRouteCount=0;activeNavCard=null;lastUserPos=null;hideNavHud();document.querySelectorAll('.offroute-actions').forEach(el=>el.classList.remove('show'));document.querySelectorAll('.nav-live').forEach(el=>{if(el.classList.contains('active')||el.classList.contains('warn')){el.className='nav-live';el.textContent='Live guidance stopped.'}})}
 window.stopNavigation=stopNavigation;
 window.toggleVoiceGuidance=(btn)=>{voiceGuidance=!voiceGuidance;document.querySelectorAll('[onclick*=\"toggleVoiceGuidance\"],#navHudVoice').forEach(b=>b.textContent=voiceGuidance?'Voice: on':'Voice: off');if(voiceGuidance&&activeNavCard&&!guidanceRestriction(activeNavCard)&&activeDirections[navStepIndex])speakDirection(activeDirections[navStepIndex].verbal)};
 window.startNavigation=(btn)=>{
@@ -743,8 +749,8 @@ window.startNavigation=(btn)=>{
   const next=activeDirections[navStepIndex];const d=next&&next.coord?distanceM(here,next.coord):null;
   setLiveStatus(card,(d!==null?'Next in about '+formatDistanceM(d)+': ':'')+(next?next.instruction:'Route complete')+(nearest?' · '+formatDistanceM(nearest.distance)+' from route':''), 'active');
   setNavHud(next?next.instruction:'Route complete',d!==null?'In '+formatDistanceM(d):'',nearest?formatDistanceM(remainingRouteM(nearest)):'—',nearest&&nearest.distance<=OFF_ROUTE_THRESHOLD_M?'On route':formatDistanceM(nearest?nearest.distance:0)+' from route','GPS guidance is active. Keep checking the map and terrain.');
-  if(here&&nearest&&nearest.distance<1000)map.panTo([here.lat,here.lon],{animate:true,duration:.35});
- },err=>{if(session!==navSessionGeneration||activeNavCard!==card)return;setLiveStatus(card,'Live GPS guidance unavailable: '+err.message+'. The turn list remains available.','error')},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+  if(navFollowing&&here&&nearest&&nearest.distance<1000)map.panTo([here.lat,here.lon],{animate:true,duration:.35});
+ },err=>{if(session!==navSessionGeneration||activeNavCard!==card)return;lastUserPos=null;setLiveStatus(card,'Live GPS guidance unavailable: '+err.message+'. The turn list remains available.','error');setNavHud('GPS unavailable','','—','No current fix','Check location permission or signal. Use your offline map and turn list.')},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
 };
 window.drawRouteFromPopup=async(btn)=>{
  const card=btn.closest('.route-card');if(!card)return;
